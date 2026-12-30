@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import coreBookHtml from "../System_Design_Engineering_Handbook_Physical_Writing.html?raw";
 import { systemDesignBook } from "./seed/systemDesignBook";
 import { extractMetadata, sanitizeHtml } from "./features/ingestion";
 import {
@@ -28,7 +29,7 @@ function FolioViewport({ folio, largeText, onOutboundLink }) {
   useEffect(() => {
     if (!hostRef.current) return;
     let root = hostRef.current.shadowRoot;
-    if (!root) root = hostRef.current.attachShadow({ mode: "closed" });
+    if (!root) root = hostRef.current.attachShadow({ mode: "open" });
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
       "&": "&amp;",
       "<": "&lt;",
@@ -93,6 +94,7 @@ export default function App() {
   const [contentsOpen, setContentsOpen] = useState(true);
   const [largeText, setLargeText] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [activeView, setActiveView] = useState("home");
 
   async function refresh() {
     const localRecords = await listDocuments();
@@ -309,16 +311,37 @@ export default function App() {
   const folio = content?.folios?.[folioIndex];
   const filteredDocuments = documents.filter((document) => `${document.title} ${document.category}`.toLowerCase().includes(search.toLowerCase()));
   const contentLoaded = selectedId && content;
+  const coreBookSelected = contentLoaded && content.documentId === systemDesignBook.id;
+
+  if (coreBookSelected) {
+    return (
+      <main className="core-book-shell">
+        <button className="core-book-back" type="button" onClick={() => setSelectedId(null)} aria-label="Return to IndexLib">
+          ← Library
+        </button>
+        <iframe
+          className="core-book-frame"
+          title="System Design Engineering Handbook"
+          srcDoc={coreBookHtml}
+        />
+      </main>
+    );
+  }
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => setSelectedId(null)} aria-label="Return to library">
-          <span className="brand-mark" aria-hidden="true">H</span>
-          <span className="brand-name">HtmlArts</span>
+        <button className="brand" onClick={() => { setSelectedId(null); setActiveView("home"); }} aria-label="IndexLib home">
+          <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M7 8.5c5.8-2 10.1-.7 13 2v22c-3-2.8-7.3-4-13-2z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            <path d="M33 8.5c-5.8-2-10.1-.7-13 2v22c3-2.8 7.3-4 13-2z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          </svg>
+          <span className="brand-name">IndexLib</span>
         </button>
-        <nav className="main-nav" aria-label="Library">
-          <button className={!contentLoaded ? "nav-button active" : "nav-button"} onClick={() => setSelectedId(null)}>Library</button>
+        <nav className="main-nav" aria-label="Main navigation">
+          <button className={activeView === "home" && !contentLoaded ? "nav-button active" : "nav-button"} onClick={() => { setSelectedId(null); setActiveView("home"); }}>Home</button>
+          <button className={activeView === "library" && !contentLoaded ? "nav-button active" : "nav-button"} onClick={() => { setSelectedId(null); setActiveView("library"); }}>My Library</button>
+          <button className={activeView === "templates" && !contentLoaded ? "nav-button active" : "nav-button"} onClick={() => { setSelectedId(null); setActiveView("templates"); }}>Templates</button>
         </nav>
         <div className="header-spacer" />
         <input className="global-search" aria-label="Search library" placeholder="Search library" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -327,13 +350,85 @@ export default function App() {
       </header>
 
       {!contentLoaded ? (
+        activeView === "home" ? (
+          <main className="home-page">
+            <section className="hero" aria-labelledby="homeTitle">
+              <div className="hero-copy">
+                <div className="eyebrow">A quiet place for your books</div>
+                <h1 id="homeTitle">A library made<br />for <em>the way you read.</em></h1>
+                <p className="hero-lede">Keep your HTML books, field notes, and ideas together. Read at your pace, mark what matters, and keep it all close.</p>
+                <div className="hero-actions">
+                  <button className="primary-button" onClick={() => setActiveView("library")}>Open my library <span aria-hidden="true">→</span></button>
+                  <button className="quiet-button" onClick={() => setImportOpen(true)}>Bring in a book</button>
+                </div>
+              </div>
+              <div className="hero-art" aria-label="Illustration of books in a reading nook">
+                <svg viewBox="0 0 560 330" role="img" aria-labelledby="heroArtTitle">
+                  <title id="heroArtTitle">An open book, a stack of books, and a leafy branch</title>
+                  <ellipse cx="288" cy="292" rx="220" ry="17" fill="#d9cbb7" opacity=".48" />
+                  <path d="M74 241h366v43H74z" fill="#b89570" />
+                  <path d="M95 238c72-7 125 2 162 25 38-23 96-32 164-25v-104c-67-11-121-2-164 22-42-24-94-33-162-22z" fill="#fbf8f1" stroke="#a88a67" strokeWidth="3" />
+                  <path d="M257 155v108M105 151l3 95m300-95-4 95" stroke="#d4c6b1" strokeWidth="2" />
+                  <path d="M119 174c42-6 78-1 110 13m-110 8c42-6 78-1 110 13m52-21c33-14 70-18 119-13m-119 34c33-14 70-18 119-13" fill="none" stroke="#cbbba4" strokeWidth="2" strokeLinecap="round" />
+                  <path d="M331 236h111v-91H331z" fill="#52675d" transform="rotate(5 331 236)" />
+                  <path d="M338 230h105v-90H338z" fill="#e1c8a6" transform="rotate(5 338 230)" />
+                  <path d="M344 223h100v-88H344z" fill="#805b3d" transform="rotate(5 344 223)" />
+                  <path d="M360 161h67m-67 9h52m-52 36h67" stroke="#f8f0e4" strokeWidth="2" opacity=".8" transform="rotate(5 360 161)" />
+                  <path d="M458 76c-39 27-44 66-23 96m21-93c-2-24 8-44 29-56m-43 80c-21-19-42-20-64-4m68 20c22-14 44-12 66 5m-51-53c20-5 34-18 43-40" fill="none" stroke="#89927a" strokeWidth="3" strokeLinecap="round" />
+                  <path d="M481 40c-5 18-15 28-30 30 2-18 12-28 30-30m-83 70c15-4 27-1 36 11-15 5-27 1-36-11m74 18c12-12 25-15 40-9-8 14-21 17-40 9m-41-55c-14-11-19-24-15-39 15 7 20 20 15 39" fill="#a5ad92" />
+                  <path d="M73 286h368" stroke="#8c694d" strokeWidth="5" strokeLinecap="round" />
+                  <path d="M130 290v18m257-18v18" stroke="#8c694d" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+                <div className="scribble">a little room to think</div>
+              </div>
+            </section>
+
+            <div className="feature-row" aria-label="Library shortcuts">
+              <button className="feature" onClick={() => setImportOpen(true)}><span className="feature-icon">↥</span><span><strong>Import a book</strong><small>Bring your HTML along</small></span></button>
+              <button className="feature" onClick={() => setActiveView("library")}><span className="feature-icon">▤</span><span><strong>Browse library</strong><small>Your books, together</small></span></button>
+              <button className="feature" onClick={() => setToast("Blank book studio coming soon.")}><span className="feature-icon">✎</span><span><strong>Make a book</strong><small>Start with a blank page</small></span></button>
+              <button className="feature" onClick={() => setActiveView("templates")}><span className="feature-icon">▧</span><span><strong>Explore styles</strong><small>Find a starting point</small></span></button>
+              <button className="feature" onClick={() => setToast("Studio controls are ready for a future page.")}><span className="feature-icon">⌘</span><span><strong>Open studio</strong><small>Shape a publication</small></span></button>
+            </div>
+
+            <section aria-labelledby="featuredTitle">
+              <div className="section-heading">
+                <div><h2 id="featuredTitle">On your shelf</h2><p>A few things to pick up again.</p></div>
+                <div className="heading-rule" />
+                <button className="text-link" onClick={() => setActiveView("library")}>See your library →</button>
+              </div>
+              <div className="featured-grid">
+                {filteredDocuments.slice(0, 3).map((document, index) => (
+                  <article className="book-card" key={document.id}>
+                    <button className={`book-cover ${index === 1 ? "cover-notes" : index === 2 ? "cover-margins" : ""}`} onClick={() => setSelectedId(document.id)}>
+                      <span className="cover-top"><span>Engineering library</span><span>Vol. {String(index + 1).padStart(2, "0")}</span></span>
+                      <span className="cover-title">{document.title}<span className="cover-subtitle">{document.description || "A practical field guide for thoughtful reading."}</span></span>
+                      <span className="cover-bottom"><span>{document.category}</span><span>Field guide</span></span>
+                    </button>
+                    <div className="book-meta"><div><h3>{document.title}</h3><p>{document.category || "Publication"}</p></div><span className="book-type">Book</span></div>
+                  </article>
+                ))}
+              </div>
+            </section>
+            <footer className="home-footer"><span>Books are kept in this browser. No account, no cloud shelf.</span><span className="local-mark">Your library is local</span></footer>
+          </main>
+        ) : activeView === "templates" ? (
+          <main className="content-page templates-page">
+            <div className="page-heading"><div><div className="eyebrow">A place to begin</div><h1>Publication styles</h1><p>Choose a shape, then make it yours.</p></div><button className="quiet-button" onClick={() => setActiveView("library")}>Back to library</button></div>
+            <div className="template-grid">
+              {[["","Editorial","Reading edition","Longform journal"],["green","Notebook","Personal archive","Field notebook"],["rose","Magazine","Visual issue","Independent magazine"],["blue","Study guide","Small collection","Study guide"]].map(([tone, title, label, name]) => (
+                <article className="template-card" key={title}><div className={`template-preview ${tone}`}><span>{label}</span><strong>{name}</strong></div><h3>{title}</h3><p>Choose this style as a starting point for a new publication.</p><button className="quiet-button small-button" onClick={() => setToast(`${title} style selected.`)}>Use this style</button></article>
+              ))}
+            </div>
+          </main>
+        ) : (
         <main className="library">
           <div className="library-heading">
             <div>
-              <div className="eyebrow">Local library</div>
-              <h1>Your publications</h1>
+              <div className="eyebrow">The whole collection</div>
+              <h1>My Library</h1>
             </div>
-            <button className="quiet-button" onClick={seedBook}>Add handbook seed</button>
+            <button className="primary-button" onClick={() => setImportOpen(true)}>＋ Import a book</button>
           </div>
           {filteredDocuments.length === 0 ? (
             <section className="empty-state">
@@ -359,6 +454,7 @@ export default function App() {
             </section>
           )}
         </main>
+        )
       ) : (
         <main className="reader">
           <aside className={contentsOpen ? "contents" : "contents collapsed"} aria-label="Publication contents">
