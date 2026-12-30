@@ -1,0 +1,1608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f1">
+  <meta name="description" content="Interactive HtmlArts library and reader design prototype.">
+  <title>HtmlArts — Interactive Library Mockup</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fbf8f1;
+      --paper-deep: #f6f0e5;
+      --ink: #33271f;
+      --muted: #817568;
+      --line: #e6ddd0;
+      --accent: #805b3d;
+      --sage: #89927a;
+      --accent-hover: #68472e;
+      --surface: #fffdfa;
+      --surface-strong: #fffaf1;
+      --shadow: 0 18px 48px rgb(51 39 31 / 9%);
+      font-family: Manrope, "Avenir Next", Avenir, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; min-height: 100%; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgb(137 146 122 / 12%), transparent 34rem),
+        var(--paper);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible,
+    textarea:focus-visible, select:focus-visible {
+      outline: 3px solid var(--sage);
+      outline-offset: 3px;
+    }
+    button:disabled { cursor: not-allowed; opacity: .58; }
+    [hidden] { display: none !important; }
+
+    .app-shell {
+      width: min(100%, 90rem);
+      min-height: 100vh;
+      margin-inline: auto;
+      padding: 0 clamp(1.1rem, 4vw, 3.8rem) 2.5rem;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      min-height: 4.7rem;
+      align-items: center;
+      gap: clamp(.5rem, 1.2vw, 1.15rem);
+      border-bottom: 1px solid rgb(230 221 208 / 88%);
+      background: rgb(251 248 241 / 96%);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: .55rem;
+      border: 0;
+      padding: .2rem .15rem;
+      color: #5f4934;
+      background: transparent;
+      cursor: pointer;
+    }
+    .brand-mark { width: 2rem; height: 2rem; color: #80502b; }
+    .brand-name {
+      position: relative;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.48rem;
+      font-weight: 600;
+      letter-spacing: -.045em;
+    }
+    .brand-name::after {
+      position: absolute;
+      right: 0;
+      bottom: .02em;
+      left: 0;
+      height: 1px;
+      background: currentColor;
+      content: "";
+      transform: rotate(-2.5deg);
+      transform-origin: left center;
+    }
+
+    .main-nav, .header-actions {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+    }
+    .main-nav { margin-left: clamp(.15rem, 1.5vw, 1.3rem); }
+    .nav-button, .icon-button, .quiet-button {
+      min-height: 2.5rem;
+      border: 1px solid transparent;
+      border-radius: .75rem;
+      padding: .55rem .78rem;
+      color: #715b45;
+      background: transparent;
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 700;
+      transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .nav-button:hover, .icon-button:hover, .quiet-button:hover {
+      border-color: #e6d8c3;
+      color: var(--accent-hover);
+      background: #f2e7d5;
+    }
+    .nav-button[aria-current="page"] {
+      border-color: #efdfc3;
+      color: #704323;
+      background: #f0e4ce;
+    }
+    .header-spacer { flex: 1; }
+    .header-actions { flex: 0 0 auto; }
+    .primary-button {
+      display: inline-flex;
+      min-height: 2.65rem;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: .62rem 1rem;
+      color: #fffaf3;
+      background: var(--accent);
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 750;
+      transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+    .primary-button:hover {
+      transform: translateY(-1px);
+      background: var(--accent-hover);
+      box-shadow: 0 5px 15px rgb(104 71 46 / 18%);
+    }
+    .quiet-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      border-color: var(--line);
+      color: var(--ink);
+      background: rgb(255 253 250 / 75%);
+    }
+    .small-button { min-height: 2.2rem; padding: .4rem .72rem; font-size: .75rem; }
+    .icon-button {
+      display: grid;
+      width: 2.55rem;
+      min-height: 2.55rem;
+      place-items: center;
+      padding: .4rem;
+      color: #80502b;
+      font-size: 1rem;
+    }
+    .icon-button svg { width: 1.15rem; height: 1.15rem; }
+
+    .global-search {
+      display: flex;
+      width: clamp(9rem, 17vw, 15rem);
+      min-width: 8rem;
+      height: 2.55rem;
+      align-items: center;
+      gap: .45rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 .8rem;
+      color: var(--muted);
+      background: rgb(255 253 249 / 86%);
+    }
+    .global-search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: .78rem;
+    }
+    .global-search input:focus-visible { outline: none; }
+    .search-glyph { font-size: 1.2rem; line-height: 1; }
+
+    main { min-height: calc(100vh - 8rem); }
+    .eyebrow {
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, h4 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 500;
+      line-height: 1.16;
+    }
+    h1 { margin: .55rem 0 .8rem; font-size: clamp(2.5rem, 4vw, 3.8rem); letter-spacing: -.05em; }
+    h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -.035em; }
+    h3 { margin: 0; font-size: 1.16rem; }
+    p { margin: .5rem 0 1rem; }
+
+    .home-page { padding: clamp(2rem, 5vw, 4rem) 0 0; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .94fr) minmax(20rem, 1.06fr);
+      align-items: center;
+      gap: clamp(2rem, 5vw, 5rem);
+      min-height: 24rem;
+    }
+    .hero-copy { max-width: 40rem; }
+    .hero h1 { max-width: 40rem; }
+    .hero h1 em { color: var(--accent); font-weight: 500; }
+    .hero-lede {
+      max-width: 36rem;
+      margin: 1rem 0 1.45rem;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+
+    .hero-art {
+      position: relative;
+      min-width: 0;
+      isolation: isolate;
+      padding: .5rem;
+    }
+    .hero-art::before {
+      position: absolute;
+      z-index: -1;
+      inset: 5% 2% 2% 7%;
+      border: 1px solid #e6d9c6;
+      border-radius: 48% 52% 42% 58% / 47% 42% 58% 53%;
+      background: radial-gradient(ellipse at 45% 45%, #f7eedf 0, #f8f2e7 56%, transparent 72%);
+      content: "";
+      transform: rotate(-4deg);
+    }
+    .hero-art svg { display: block; width: 100%; max-height: 340px; }
+    .scribble {
+      position: absolute;
+      right: 4%;
+      bottom: .3rem;
+      color: #805b3d;
+      font-family: "Kalam", "Comic Sans MS", cursive;
+      font-size: .95rem;
+      transform: rotate(-5deg);
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .7rem;
+      margin: clamp(2rem, 4vw, 3.3rem) 0 0;
+    }
+    .feature {
+      display: flex;
+      min-width: 0;
+      min-height: 4.8rem;
+      align-items: center;
+      gap: .7rem;
+      border: 1px solid rgb(211 190 159 / 72%);
+      border-radius: .9rem;
+      padding: .7rem;
+      color: var(--ink);
+      background: rgb(255 253 248 / 76%);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .feature:hover { transform: translateY(-2px); border-color: #c8a77d; background: #f8eddb; }
+    .feature-icon {
+      display: grid;
+      width: 2.25rem;
+      height: 2.25rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgb(211 190 159 / 72%);
+      border-radius: .65rem;
+      color: #80502b;
+      background: #fffdf8;
+      font-size: 1.1rem;
+    }
+    .feature strong, .feature small { display: block; }
+    .feature strong { font-size: .76rem; }
+    .feature small { margin-top: .2rem; color: var(--muted); font-size: .65rem; line-height: 1.35; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      gap: 1rem;
+      margin: clamp(2.8rem, 5vw, 4rem) 0 1rem;
+    }
+    .section-heading p { margin: .35rem 0 0; color: var(--muted); font-size: .86rem; }
+    .heading-rule { height: 1px; flex: 1; margin: 0 0 .45rem; background: var(--line); }
+    .text-link {
+      border: 0;
+      border-radius: .5rem;
+      padding: .35rem .5rem;
+      color: var(--accent);
+      background: transparent;
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .text-link:hover { color: var(--accent-hover); background: #f2e7d5; }
+
+    .featured-grid, .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+      gap: .95rem;
+    }
+    .book-card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: .9rem;
+      padding: .58rem;
+      background: rgb(255 253 249 / 86%);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .book-card:hover { transform: translateY(-3px); border-color: #cbb596; box-shadow: 0 1rem 2rem rgb(74 53 32 / 9%); }
+    .book-cover {
+      position: relative;
+      display: flex;
+      min-height: 13.2rem;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border-radius: .65rem;
+      padding: 1.05rem;
+      color: #f8f4ec;
+      background:
+        radial-gradient(circle at 78% 18%, rgb(212 161 139 / 28%), transparent 34%),
+        linear-gradient(145deg, #22241f 0%, #30332c 52%, #171a17 100%);
+      cursor: pointer;
+      text-align: left;
+    }
+    .book-cover::after {
+      position: absolute;
+      right: -.05em;
+      bottom: 8%;
+      color: rgb(245 242 235 / 7%);
+      content: "∞";
+      font: 900 9rem/.8 Georgia, serif;
+      pointer-events: none;
+    }
+    .book-cover.cover-notes {
+      color: #405344;
+      background: linear-gradient(145deg, #eff1e8, #dfe6d8);
+    }
+    .book-cover.cover-margins {
+      color: #f7f0e6;
+      background: linear-gradient(145deg, #53665b, #263d36);
+    }
+    .cover-top, .cover-bottom {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: .5rem;
+      border-bottom: 1px solid rgb(245 242 235 / 25%);
+      padding-bottom: .5rem;
+      color: inherit;
+      font-size: .57rem;
+      font-weight: 800;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .cover-bottom { border: 0; border-top: 1px solid rgb(245 242 235 / 25%); padding: .55rem 0 0; }
+    .cover-title {
+      position: relative;
+      z-index: 1;
+      max-width: 12rem;
+      margin: auto 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      font-weight: 500;
+      line-height: .98;
+      letter-spacing: -.04em;
+    }
+    .cover-title em { color: #d4a18b; font-weight: 400; }
+    .cover-subtitle { max-width: 11rem; margin-top: .7rem; font-size: .68rem; line-height: 1.5; opacity: .82; }
+    .book-meta { display: flex; align-items: start; justify-content: space-between; gap: .6rem; padding: .75rem .25rem .25rem; }
+    .book-meta h3 { overflow: hidden; font-size: 1.02rem; text-overflow: ellipsis; white-space: nowrap; }
+    .book-meta p { margin: .2rem 0 0; color: var(--muted); font-size: .72rem; }
+    .book-type {
+      flex: 0 0 auto;
+      border: 1px solid #e1d2bb;
+      border-radius: 999px;
+      padding: .13rem .5rem;
+      color: #78634d;
+      background: #fffaf0;
+      font-size: .65rem;
+    }
+
+    .home-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 3rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+      color: var(--muted);
+      font-size: .74rem;
+    }
+    .local-mark { display: inline-flex; align-items: center; gap: .4rem; }
+    .local-mark::before { width: .45rem; height: .45rem; border-radius: 50%; background: var(--sage); content: ""; }
+
+    .content-page { padding: clamp(2.3rem, 5vw, 4rem) 0 2rem; }
+    .page-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.25rem;
+    }
+    .page-heading h1 { margin: .3rem 0 .35rem; font-size: clamp(2.4rem, 4vw, 3.2rem); }
+    .page-heading p { margin: 0; color: var(--muted); }
+    .catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .8rem;
+      margin: 1.4rem 0 1rem;
+    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .filter-chip {
+      min-height: 2.1rem;
+      border: 1px solid #e2d6c3;
+      border-radius: 999px;
+      padding: .36rem .82rem;
+      color: #756654;
+      background: #fffdf8;
+      cursor: pointer;
+      font-size: .75rem;
+    }
+    .filter-chip:hover, .filter-chip[aria-pressed="true"] { border-color: #d6c2a2; color: var(--accent); background: #efe2cb; }
+    .catalog-count { color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .empty-state {
+      grid-column: 1 / -1;
+      border: 1px dashed #d8c8b1;
+      border-radius: .8rem;
+      padding: 2rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .templates-page .template-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+      gap: .9rem;
+      margin-top: 1.5rem;
+    }
+    .template-card {
+      border: 1px solid var(--line);
+      border-radius: .9rem;
+      padding: .65rem;
+      background: var(--surface);
+    }
+    .template-preview {
+      display: flex;
+      min-height: 10rem;
+      flex-direction: column;
+      justify-content: center;
+      border-radius: .65rem;
+      padding: 1.2rem;
+      color: #5f4934;
+      background: #f4ead8;
+    }
+    .template-preview.green { color: #4a5d50; background: #e9eee5; }
+    .template-preview.rose { color: #794a3f; background: #f1e4dc; }
+    .template-preview.blue { color: #596a6c; background: #e7efec; }
+    .template-preview span { font-size: .63rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .template-preview strong { margin-top: .55rem; font: 500 1.65rem/1.05 "Playfair Display", Georgia, serif; }
+    .template-card h3 { margin: .75rem .25rem .2rem; font-size: 1rem; }
+    .template-card p { margin: 0 .25rem .7rem; color: var(--muted); font-size: .72rem; }
+    .template-card button { margin: 0 .25rem .25rem; }
+
+    .reader-page { padding: .8rem 0 1.4rem; }
+    .reader-topline {
+      display: flex;
+      min-height: 3.5rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: .8rem;
+    }
+    .reader-back {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      border: 0;
+      border-radius: .55rem;
+      padding: .45rem .6rem;
+      color: var(--accent);
+      background: transparent;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 750;
+    }
+    .reader-back:hover { background: #f2e7d5; }
+    .reader-title-short {
+      overflow: hidden;
+      max-width: 36%;
+      color: var(--muted);
+      font-size: .78rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .reader-actions { display: flex; gap: .35rem; }
+    .reader-workspace {
+      display: grid;
+      grid-template-columns: minmax(13rem, 16.5rem) minmax(0, 1fr);
+      min-height: min(74vh, 52rem);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 1.1rem;
+      background: #f5efe5;
+      box-shadow: var(--shadow);
+    }
+    .reader-sidebar {
+      display: flex;
+      min-height: 0;
+      flex-direction: column;
+      border-right: 1px solid var(--line);
+      background: #f8f4ec;
+    }
+    .sidebar-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      border-bottom: 1px solid var(--line);
+      padding: 1rem;
+    }
+    .sidebar-heading h2 { font-size: 1.15rem; }
+    .sidebar-heading span { color: var(--muted); font-size: .7rem; }
+    .toc-search {
+      width: calc(100% - 1.3rem);
+      min-height: 2.35rem;
+      margin: .65rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      padding: .45rem .65rem;
+      color: var(--ink);
+      background: var(--surface);
+      font-size: .75rem;
+    }
+    .toc-list { overflow: auto; min-height: 0; padding: 0 .55rem .8rem; }
+    .toc-group { margin: .1rem 0 .25rem; }
+    .toc-chapter {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: .55rem;
+      border: 0;
+      border-radius: .55rem;
+      padding: .55rem .5rem;
+      color: #5c4938;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      font-size: .73rem;
+      font-weight: 750;
+    }
+    .toc-chapter:hover, .toc-chapter[aria-current="true"] { color: var(--accent); background: #efe5d6; }
+    .chapter-number {
+      display: grid;
+      width: 1.55rem;
+      height: 1.55rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: .45rem;
+      color: var(--accent);
+      background: #f3eadc;
+      font-size: .65rem;
+    }
+    .toc-topics { display: grid; gap: .05rem; padding: .1rem 0 .3rem 2.1rem; }
+    .toc-topic {
+      border: 0;
+      border-left: 1px solid #e4d8c7;
+      padding: .35rem .5rem;
+      color: var(--muted);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      font-size: .68rem;
+      line-height: 1.35;
+    }
+    .toc-topic:hover, .toc-topic[aria-current="true"] { border-left: 2px solid var(--accent); color: var(--accent); background: rgb(239 229 214 / 55%); }
+    .toc-frontmatter {
+      width: 100%;
+      border: 0;
+      border-radius: .55rem;
+      padding: .5rem;
+      color: var(--muted);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      font-size: .7rem;
+    }
+    .toc-frontmatter:hover, .toc-frontmatter[aria-current="true"] { color: var(--accent); background: #efe5d6; }
+
+    .reader-main { display: flex; min-width: 0; flex-direction: column; }
+    .reader-canvas {
+      display: flex;
+      min-height: 0;
+      flex: 1;
+      align-items: stretch;
+      justify-content: center;
+      padding: clamp(.8rem, 2.4vw, 2rem);
+    }
+    .folio {
+      position: relative;
+      display: flex;
+      width: min(100%, 58rem);
+      min-height: 31rem;
+      flex-direction: column;
+      overflow: auto;
+      border: 1px solid #d9d2c4;
+      border-radius: .7rem;
+      padding: clamp(1.25rem, 4vw, 3.4rem);
+      color: #18212b;
+      background: #f7f4ec;
+      box-shadow: 0 16px 38px rgb(57 45 32 / 12%), inset 8px 0 15px rgb(31 25 20 / 4%);
+      transition: font-size .2s ease;
+    }
+    .folio.cover-folio {
+      justify-content: space-between;
+      overflow: hidden;
+      border-color: #24261f;
+      padding: clamp(1.4rem, 5vw, 3.8rem);
+      color: #f5f2eb;
+      background:
+        radial-gradient(circle at 78% 20%, rgb(154 77 55 / 34%), transparent 35%),
+        linear-gradient(145deg, #22241f 0%, #30332c 48%, #171a17 100%);
+    }
+    .folio-cover-line {
+      display: flex;
+      justify-content: space-between;
+      gap: .7rem;
+      border-bottom: 1px solid rgb(245 242 235 / 24%);
+      padding-bottom: .6rem;
+      color: #c5bfb2;
+      font-size: .58rem;
+      font-weight: 800;
+      letter-spacing: .15em;
+    }
+    .folio-cover-body { position: relative; z-index: 1; margin: auto 0; }
+    .folio-cover-body .eyebrow { color: #d4a18b; font-size: .65rem; }
+    .folio-cover-body h1 {
+      margin: 1rem 0;
+      color: #f5f2eb;
+      font-size: clamp(3.2rem, 8vw, 6.8rem);
+      font-weight: 400;
+      line-height: .87;
+      letter-spacing: -.07em;
+    }
+    .folio-cover-body h1 em { color: #d4a18b; }
+    .folio-cover-body p { max-width: 36rem; color: #d0cec5; font-size: .92rem; line-height: 1.75; }
+    .folio-stats { display: flex; flex-wrap: wrap; gap: .5rem 1rem; color: #d4a18b; font-size: .62rem; font-weight: 800; letter-spacing: .13em; }
+    .folio-cover-footer { border-top: 1px solid rgb(245 242 235 / 24%); padding-top: .7rem; color: #c5bfb2; font-size: .58rem; font-weight: 800; letter-spacing: .12em; }
+    .folio-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid #d9d2c4;
+      padding-bottom: 1rem;
+    }
+    .folio-kicker { color: #9a4d37; font-size: .65rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .folio-header h2 { margin-top: .35rem; color: #18212b; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+    .folio-page-mark { flex: 0 0 auto; color: #596575; font: .67rem/1.4 "SFMono-Regular", Consolas, monospace; text-align: right; }
+    .folio-content { max-width: 48rem; margin: auto; padding: 2rem 0; }
+    .folio-content .lead { color: #596575; font-size: clamp(.95rem, 1.5vw, 1.08rem); line-height: 1.8; }
+    .folio.large-reading .folio-content .lead { font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
+    .folio.large-reading .folio-content p { font-size: 1rem; }
+    .folio-content h3 {
+      margin: 1.8rem 0 .6rem;
+      border-top: 1px solid #d9d2c4;
+      padding-top: 1rem;
+      color: #9a4d37;
+      font: 800 .68rem/1.4 Manrope, "Avenir Next", system-ui, sans-serif;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .folio-content p { color: #18212b; font-size: .86rem; line-height: 1.85; }
+    .folio-exercise {
+      margin-top: 1.5rem;
+      border-left: 2px solid #9a4d37;
+      padding: .9rem 1rem;
+      background: #eee9dd;
+    }
+    .folio-exercise strong { color: #9a4d37; font-size: .65rem; letter-spacing: .12em; }
+    .folio-exercise p { margin-bottom: 0; font-size: .8rem; }
+    .folio-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: .8rem;
+      border-top: 1px solid #d9d2c4;
+      padding-top: .7rem;
+      color: #596575;
+      font: .62rem/1.4 "SFMono-Regular", Consolas, monospace;
+    }
+    .annotation-panel {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      border-top: 1px solid var(--line);
+      padding: .65rem 1rem;
+      background: #fffaf1;
+    }
+    .annotation-panel label { flex: 0 0 auto; color: var(--accent); font-size: .7rem; font-weight: 800; }
+    .annotation-panel textarea {
+      min-height: 2.3rem;
+      flex: 1;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: .55rem;
+      padding: .45rem .6rem;
+      color: var(--ink);
+      background: #fffdfa;
+      font-size: .72rem;
+    }
+    .reader-controls {
+      display: grid;
+      grid-template-columns: auto minmax(5rem, 1fr) auto;
+      align-items: center;
+      gap: .9rem;
+      border-top: 1px solid var(--line);
+      padding: .75rem 1rem;
+      background: #fbf8f1;
+    }
+    .page-control {
+      display: inline-flex;
+      min-height: 2.35rem;
+      align-items: center;
+      gap: .45rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .45rem .8rem;
+      color: #6d5947;
+      background: #fffdfa;
+      cursor: pointer;
+      font-size: .75rem;
+      font-weight: 750;
+    }
+    .page-control:hover:not(:disabled) { border-color: #d6c2a2; color: var(--accent); background: #f8eddb; }
+    .scrubber-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .7rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .page-count { min-width: 4.5rem; color: var(--muted); font: .69rem "SFMono-Regular", Consolas, monospace; text-align: right; }
+
+    .toast {
+      position: fixed;
+      z-index: 60;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      max-width: min(25rem, calc(100vw - 2.5rem));
+      border: 1px solid #d7c4a8;
+      border-radius: .75rem;
+      padding: .8rem 1rem;
+      color: #fffaf3;
+      background: #4f463a;
+      box-shadow: var(--shadow);
+      font-size: .8rem;
+      animation: toast-in .18s ease-out;
+    }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: translateY(0); } }
+    .dialog-backdrop {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 1rem;
+      background: rgb(38 30 23 / 48%);
+      backdrop-filter: blur(3px);
+    }
+    .dialog {
+      width: min(100%, 34rem);
+      max-height: min(90vh, 48rem);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.35rem;
+      background: var(--paper);
+      box-shadow: 0 1.5rem 5rem rgb(51 39 31 / 22%);
+    }
+    .dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
+    .dialog-header h2 { font-size: 1.65rem; }
+    .dialog-header p { margin: .25rem 0 0; color: var(--muted); font-size: .78rem; }
+    .dialog-close { border: 0; border-radius: .5rem; padding: .35rem .55rem; color: var(--muted); background: transparent; cursor: pointer; font-size: 1.35rem; }
+    .dialog-close:hover { color: var(--ink); background: var(--paper-deep); }
+    .dialog-form { display: grid; gap: .8rem; padding-top: 1rem; }
+    .dialog-form label { display: grid; gap: .3rem; color: #5f4934; font-size: .78rem; font-weight: 750; }
+    .dialog-form input, .dialog-form select {
+      width: 100%;
+      min-height: 2.7rem;
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      padding: .6rem .7rem;
+      color: var(--ink);
+      background: #fffdfa;
+    }
+    .dialog-note { color: var(--muted); font-size: .72rem; }
+    .dialog-actions { display: flex; justify-content: end; gap: .5rem; margin-top: .4rem; }
+    .upload-zone {
+      display: grid;
+      min-height: 9rem;
+      place-items: center;
+      border: 1px dashed #cbb596;
+      border-radius: .8rem;
+      padding: 1.2rem;
+      background: #fffaf1;
+      text-align: center;
+    }
+    .upload-zone input { max-width: 100%; margin-top: .7rem; }
+    .upload-zone strong { display: block; color: var(--accent); }
+    .upload-zone small { color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(16rem, .85fr); gap: 1.4rem; }
+      .feature-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .reader-workspace { grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr); }
+      .global-search { width: 11rem; }
+      .nav-button { padding-inline: .55rem; }
+    }
+    @media (max-width: 700px) {
+      .app-shell { padding-inline: 1rem; }
+      .topbar { flex-wrap: wrap; padding: .55rem 0; }
+      .brand { order: 0; }
+      .header-spacer { display: none; }
+      .main-nav { order: 2; flex: 1; margin-left: 0; }
+      .header-actions { order: 1; margin-left: auto; }
+      .global-search { width: min(100%, 12rem); }
+      .header-actions .snapshot-label { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 1rem; }
+      .hero-copy { padding-top: 1rem; }
+      .hero-art { max-width: 34rem; margin: auto; }
+      .hero-art svg { max-height: 260px; }
+      .feature-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .reader-workspace { grid-template-columns: 1fr; min-height: 75vh; }
+      .reader-sidebar { max-height: 14rem; border-right: 0; border-bottom: 1px solid var(--line); }
+      .toc-list { display: flex; gap: .3rem; overflow-x: auto; padding: 0 .65rem .65rem; }
+      .toc-group { flex: 0 0 13rem; }
+      .toc-frontmatter { flex: 0 0 auto; width: auto; }
+      .reader-canvas { padding: .7rem; }
+      .folio { min-height: 28rem; }
+      .folio.cover-folio { min-height: 28rem; }
+      .reader-title-short { display: none; }
+      .reader-topline { min-height: 3rem; }
+      .reader-controls { gap: .45rem; padding-inline: .55rem; }
+      .page-control { padding-inline: .62rem; font-size: .68rem; }
+    }
+    @media (max-width: 480px) {
+      .app-shell { padding-inline: .75rem; }
+      .brand-name { font-size: 1.3rem; }
+      .nav-button { min-height: 2.2rem; padding: .4rem .48rem; font-size: .71rem; }
+      .global-search { order: 3; width: 100%; }
+      .header-actions { gap: .1rem; }
+      .primary-button { min-height: 2.35rem; padding: .5rem .72rem; font-size: .75rem; }
+      .feature-row { gap: .45rem; }
+      .feature { min-height: 4.2rem; gap: .45rem; padding: .5rem; }
+      .feature-icon { width: 1.9rem; height: 1.9rem; }
+      .feature small { display: none; }
+      .section-heading { align-items: center; }
+      .section-heading .heading-rule { display: none; }
+      .section-heading .text-link { margin-left: auto; }
+      .reader-actions .icon-button { width: 2.3rem; min-height: 2.3rem; }
+      .folio { min-height: 25rem; padding: 1.25rem; }
+      .folio.cover-folio { min-height: 25rem; }
+      .folio-page-mark { font-size: .58rem; }
+      .reader-controls { grid-template-columns: auto minmax(2rem, 1fr) auto; }
+      .page-control .control-word { display: none; }
+      .scrubber-wrap { gap: .35rem; }
+      .page-count { min-width: 3.9rem; font-size: .62rem; }
+      .annotation-panel { align-items: stretch; flex-wrap: wrap; }
+      .annotation-panel textarea { min-width: 100%; order: 2; }
+      .annotation-panel label { align-self: center; }
+      .annotation-panel button { margin-left: auto; }
+      .home-footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-view="home" aria-label="HtmlArts home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M7 8.5c5.8-2 10.1-.7 13 2v22c-3-2.8-7.3-4-13-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M33 8.5c-5.8-2-10.1-.7-13 2v22c3-2.8 7.3-4 13-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M10 14c2.4-.7 4.2-.5 6 .2M10 18c2.4-.7 4.2-.5 6 .2M24 14c2.4-.7 4.2-.5 6 .2M24 18c2.4-.7 4.2-.5 6 .2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">HtmlArts</span>
+      </button>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-button" type="button" data-view="home" aria-current="page">Home</button>
+        <button class="nav-button" type="button" data-view="catalog">My Library</button>
+        <button class="nav-button" type="button" data-view="templates">Templates</button>
+      </nav>
+
+      <div class="header-spacer"></div>
+      <label class="global-search" aria-label="Search your library">
+        <span class="search-glyph" aria-hidden="true">⌕</span>
+        <input id="globalSearch" type="search" placeholder="Find in your library…" autocomplete="off">
+      </label>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-action="snapshot" title="Save a portable library snapshot" aria-label="Save library snapshot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>
+          </svg>
+        </button>
+        <button class="primary-button" type="button" data-action="import"><span aria-hidden="true">＋</span><span class="snapshot-label">Import</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="home-page" aria-labelledby="homeTitle">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">A quiet place for your books</div>
+            <h1 id="homeTitle">A library made<br>for <em>the way you read.</em></h1>
+            <p class="hero-lede">
+              Keep your HTML books, field notes, and ideas together. Read at your pace,
+              mark what matters, and keep it all close.
+            </p>
+            <div class="hero-actions">
+              <button class="primary-button" type="button" data-view="catalog">Open my library <span aria-hidden="true">→</span></button>
+              <button class="quiet-button" type="button" data-action="import">Bring in a book</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-label="Illustration of books in a reading nook">
+            <svg viewBox="0 0 560 330" role="img" aria-labelledby="heroArtTitle">
+              <title id="heroArtTitle">An open book, a stack of books, and a leafy branch</title>
+              <ellipse cx="288" cy="292" rx="220" ry="17" fill="#d9cbb7" opacity=".48"/>
+              <path d="M74 241h366v43H74z" fill="#b89570"/>
+              <path d="M95 238c72-7 125 2 162 25 38-23 96-32 164-25v-104c-67-11-121-2-164 22-42-24-94-33-162-22z" fill="#fbf8f1" stroke="#a88a67" stroke-width="3"/>
+              <path d="M257 155v108M105 151l3 95m300-95-4 95" stroke="#d4c6b1" stroke-width="2"/>
+              <path d="M119 174c42-6 78-1 110 13m-110 8c42-6 78-1 110 13m52-21c33-14 70-18 119-13m-119 34c33-14 70-18 119-13" fill="none" stroke="#cbbba4" stroke-width="2" stroke-linecap="round"/>
+              <path d="M331 236h111v-91H331z" fill="#52675d" transform="rotate(5 331 236)"/>
+              <path d="M338 230h105v-90H338z" fill="#e1c8a6" transform="rotate(5 338 230)"/>
+              <path d="M344 223h100v-88H344z" fill="#805b3d" transform="rotate(5 344 223)"/>
+              <path d="M360 161h67m-67 9h52m-52 36h67" stroke="#f8f0e4" stroke-width="2" opacity=".8" transform="rotate(5 360 161)"/>
+              <path d="M458 76c-39 27-44 66-23 96m21-93c-2-24 8-44 29-56m-43 80c-21-19-42-20-64-4m68 20c22-14 44-12 66 5m-51-53c20-5 34-18 43-40" fill="none" stroke="#89927a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M481 40c-5 18-15 28-30 30 2-18 12-28 30-30m-83 70c15-4 27-1 36 11-15 5-27 1-36-11m74 18c12-12 25-15 40-9-8 14-21 17-40 9m-41-55c-14-11-19-24-15-39 15 7 20 20 15 39" fill="#a5ad92"/>
+              <path d="M73 286h368" stroke="#8c694d" stroke-width="5" stroke-linecap="round"/>
+              <path d="M130 290v18m257-18v18" stroke="#8c694d" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <div class="scribble">a little room to think</div>
+          </div>
+        </div>
+
+        <div class="feature-row" aria-label="Library shortcuts">
+          <button class="feature" type="button" data-action="import">
+            <span class="feature-icon" aria-hidden="true">↥</span><span><strong>Import a book</strong><small>Bring your HTML along</small></span>
+          </button>
+          <button class="feature" type="button" data-view="catalog">
+            <span class="feature-icon" aria-hidden="true">▤</span><span><strong>Browse library</strong><small>Your books, together</small></span>
+          </button>
+          <button class="feature" type="button" data-action="create">
+            <span class="feature-icon" aria-hidden="true">✎</span><span><strong>Make a book</strong><small>Start with a blank page</small></span>
+          </button>
+          <button class="feature" type="button" data-view="templates">
+            <span class="feature-icon" aria-hidden="true">▧</span><span><strong>Explore styles</strong><small>Find a starting point</small></span>
+          </button>
+          <button class="feature" type="button" data-action="studio">
+            <span class="feature-icon" aria-hidden="true">⌘</span><span><strong>Open studio</strong><small>Shape a publication</small></span>
+          </button>
+        </div>
+
+        <section aria-labelledby="featuredTitle">
+          <div class="section-heading">
+            <div><h2 id="featuredTitle">On your shelf</h2><p>A few things to pick up again.</p></div>
+            <div class="heading-rule"></div>
+            <button class="text-link" type="button" data-view="catalog">See your library <span aria-hidden="true">→</span></button>
+          </div>
+          <div id="featuredBooks" class="featured-grid">
+            <article class="book-card" data-book-card data-category="Handbooks" data-search="system design engineering handbook architecture distributed systems">
+              <button class="book-cover" type="button" data-open-book aria-label="Read System Design Engineering Handbook">
+                <span class="cover-top"><span>Engineering library</span><span>Vol. 01</span></span>
+                <span class="cover-title">System<br><em>Design</em><span class="cover-subtitle">A practical handbook for reliable software systems.</span></span>
+                <span class="cover-bottom"><span>100 topics · 10 parts</span><span>Field guide</span></span>
+              </button>
+              <div class="book-meta"><div><h3>System Design</h3><p>Engineering Handbook · 114 folios</p></div><span class="book-type">Book</span></div>
+            </article>
+            <article class="book-card" data-book-card data-category="Notes" data-search="field notes distributed systems architecture">
+              <button class="book-cover cover-notes" type="button" data-open-book="notes" aria-label="Open Field Notes">
+                <span class="cover-top"><span>Notes from practice</span><span>Vol. 02</span></span>
+                <span class="cover-title">Field<br>Notes<span class="cover-subtitle">Small observations about building things that last.</span></span>
+                <span class="cover-bottom"><span>12 entries</span><span>Personal</span></span>
+              </button>
+              <div class="book-meta"><div><h3>Field Notes</h3><p>Personal notes · 12 entries</p></div><span class="book-type">Notes</span></div>
+            </article>
+            <article class="book-card" data-book-card data-category="Magazines" data-search="quiet systems magazine editorial design">
+              <button class="book-cover cover-margins" type="button" data-open-book="magazine" aria-label="Open Quiet Systems">
+                <span class="cover-top"><span>Quarterly journal</span><span>No. 04</span></span>
+                <span class="cover-title">Quiet<br>Systems<span class="cover-subtitle">On thoughtful technology and the people around it.</span></span>
+                <span class="cover-bottom"><span>Spring edition</span><span>Essays</span></span>
+              </button>
+              <div class="book-meta"><div><h3>Quiet Systems</h3><p>Quarterly journal · 8 essays</p></div><span class="book-type">Magazine</span></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="home-footer">
+          <span>Books are kept in this browser. No account, no cloud shelf.</span>
+          <span class="local-mark">Your library is local</span>
+        </footer>
+      </section>
+
+      <section id="catalogView" class="content-page" aria-labelledby="catalogTitle" hidden>
+        <div class="page-heading">
+          <div><div class="eyebrow">The whole collection</div><h1 id="catalogTitle">My Library</h1><p>Books, notes, and little things worth keeping.</p></div>
+          <button class="primary-button" type="button" data-action="import"><span aria-hidden="true">＋</span> Import a book</button>
+        </div>
+        <div class="catalog-toolbar">
+          <div class="filter-row" role="group" aria-label="Filter library">
+            <button class="filter-chip" type="button" data-filter="All" aria-pressed="true">All books</button>
+            <button class="filter-chip" type="button" data-filter="Handbooks" aria-pressed="false">Handbooks</button>
+            <button class="filter-chip" type="button" data-filter="Notes" aria-pressed="false">Notes</button>
+            <button class="filter-chip" type="button" data-filter="Magazines" aria-pressed="false">Magazines</button>
+          </div>
+          <span id="catalogCount" class="catalog-count">3 in your library</span>
+        </div>
+        <div id="catalogBooks" class="catalog-grid"></div>
+      </section>
+
+      <section id="templatesView" class="content-page templates-page" aria-labelledby="templatesTitle" hidden>
+        <div class="page-heading">
+          <div><div class="eyebrow">A place to begin</div><h1 id="templatesTitle">Publication styles</h1><p>Choose a shape, then make it yours.</p></div>
+          <button class="quiet-button" type="button" data-view="catalog">Back to library</button>
+        </div>
+        <div class="template-grid">
+          <article class="template-card"><div class="template-preview"><span>Reading edition</span><strong>Longform<br>journal</strong></div><h3>Editorial</h3><p>Open margins, quiet typography, an easy reading rhythm.</p><button class="quiet-button small-button" type="button" data-template="Editorial">Use this style</button></article>
+          <article class="template-card"><div class="template-preview green"><span>Personal archive</span><strong>Field<br>notebook</strong></div><h3>Notebook</h3><p>Room for observations, sketches, and small discoveries.</p><button class="quiet-button small-button" type="button" data-template="Notebook">Use this style</button></article>
+          <article class="template-card"><div class="template-preview rose"><span>Visual issue</span><strong>Independent<br>magazine</strong></div><h3>Magazine</h3><p>A little more structure for a collection of features.</p><button class="quiet-button small-button" type="button" data-template="Magazine">Use this style</button></article>
+          <article class="template-card"><div class="template-preview blue"><span>Small collection</span><strong>Study<br>guide</strong></div><h3>Study guide</h3><p>Organized sections for concepts, examples, and practice.</p><button class="quiet-button small-button" type="button" data-template="Study guide">Use this style</button></article>
+        </div>
+      </section>
+
+      <section id="readerView" class="reader-page" aria-label="Book reader" hidden>
+        <div class="reader-topline">
+          <button class="reader-back" type="button" data-view="catalog"><span aria-hidden="true">←</span> My Library</button>
+          <div id="readerBookTitle" class="reader-title-short">System Design · Engineering Handbook</div>
+          <div class="reader-actions">
+            <button class="icon-button" type="button" id="fontSizeButton" title="Change reading size" aria-label="Change reading size">Aa</button>
+            <button class="icon-button" type="button" id="annotationToggle" title="Toggle folio note" aria-label="Toggle folio note">✎</button>
+            <button class="icon-button" type="button" id="readerContentsToggle" title="Show contents" aria-label="Show contents">☷</button>
+          </div>
+        </div>
+        <div class="reader-workspace">
+          <aside class="reader-sidebar" id="readerSidebar" aria-label="Book contents">
+            <div class="sidebar-heading"><h2>Contents</h2><span>114 folios</span></div>
+            <input id="tocSearch" class="toc-search" type="search" placeholder="Find a topic…" aria-label="Search contents">
+            <nav id="tocList" class="toc-list" aria-label="Book folios"></nav>
+          </aside>
+          <div class="reader-main">
+            <div class="reader-canvas">
+              <article id="folio" class="folio" aria-live="polite"></article>
+            </div>
+            <section id="annotationPanel" class="annotation-panel" hidden>
+              <label for="folioNote">Folio note</label>
+              <textarea id="folioNote" placeholder="A thought to keep with this page…" aria-label="Note for this folio"></textarea>
+              <button class="quiet-button small-button" type="button" id="saveNote">Save note</button>
+            </section>
+            <div class="reader-controls" aria-label="Page navigation">
+              <button class="page-control" type="button" id="previousPage"><span aria-hidden="true">←</span><span class="control-word">Previous</span></button>
+              <div class="scrubber-wrap">
+                <input id="pageScrubber" type="range" min="0" max="113" value="0" aria-label="Book folio">
+                <span id="pageCount" class="page-count">001 / 114</span>
+              </div>
+              <button class="page-control" type="button" id="nextPage"><span class="control-word">Next</span><span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="importDialog" class="dialog-backdrop" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="dialog-header">
+        <div><h2 id="importTitle">Bring in a book</h2><p>Choose an HTML publication from this device.</p></div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+      </div>
+      <div class="dialog-form">
+        <div class="upload-zone">
+          <div><strong>Choose an HTML file</strong><small>Local-first, safe-by-default import</small><br><input id="importFile" type="file" accept=".html,.htm,text/html"></div>
+        </div>
+        <p class="dialog-note">This interactive mockup does not save or process selected files. In the product, imported HTML is validated and sanitized before it enters the library.</p>
+        <div class="dialog-actions"><button class="quiet-button" type="button" data-close-dialog>Cancel</button><button class="primary-button" type="button" id="importContinue">Continue</button></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="createDialog" class="dialog-backdrop" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <div class="dialog-header">
+        <div><h2 id="createTitle">Start a new book</h2><p>A small beginning for something you want to keep.</p></div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+      </div>
+      <form id="createForm" class="dialog-form">
+        <label>Book title<input id="newBookTitle" name="title" required maxlength="80" placeholder="A good title"></label>
+        <label>Starting style<select id="newBookStyle" name="style"><option>Editorial</option><option>Notebook</option><option>Magazine</option><option>Study guide</option></select></label>
+        <p class="dialog-note">Prototype only: this creates a temporary shelf card for the current page view.</p>
+        <div class="dialog-actions"><button class="quiet-button" type="button" data-close-dialog>Cancel</button><button class="primary-button" type="submit">Create book</button></div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const chapters = [
+        { title: "System Design Foundations", topics: ["What system design actually is", "Problem framing", "Functional requirements", "Non-functional requirements", "Workload characterization", "Capacity estimation", "Latency and percentiles", "Throughput and concurrency", "Trade-off analysis", "Architecture decision records"] },
+        { title: "Networking and the Request Path", topics: ["DNS resolution", "TCP connection lifecycle", "TLS and HTTPS", "HTTP request anatomy", "HTTP evolution", "Reverse proxies", "Load balancing", "Content delivery networks", "API gateway", "Timeouts and retries"] },
+        { title: "API and Application Architecture", topics: ["Resource-oriented API design", "Idempotency", "Pagination", "API versioning", "Error contracts", "Authentication and authorization", "OAuth 2.0 and OpenID Connect", "Application layering", "Domain-driven design", "Microservice boundaries"] },
+        { title: "Compute, Runtime and Infrastructure", topics: ["Processes and threads", "Event loop and asynchronous I/O", "Thread pools", "Connection pools", "Virtual machines and containers", "Kubernetes primitives", "Autoscaling", "Serverless computing", "Configuration and secrets", "Deployment strategies"] },
+        { title: "Data Architecture and Storage", topics: ["Relational data modelling", "Choosing a database", "Indexes", "Transactions and ACID", "Isolation levels", "Optimistic and pessimistic locking", "Replication", "Partitioning and sharding", "Storage systems", "Backups and recovery"] },
+        { title: "Caching and Performance", topics: ["Why caching works", "Cache-aside pattern", "Write-through and write-behind", "Cache invalidation", "Cache stampede and hot keys", "Redis data structures", "Cache eviction and memory", "Performance profiling", "Queueing and backpressure", "Load testing"] },
+        { title: "Distributed Systems and Messaging", topics: ["Distributed system fundamentals", "Service discovery", "Synchronous communication", "Asynchronous messaging", "Kafka architecture", "Delivery semantics", "Ordering and partition keys", "Event schema evolution", "Outbox and saga patterns", "Consistency and consensus"] },
+        { title: "Reliability, Security and Operations", topics: ["Availability and SLOs", "Failure domains", "Circuit breakers and bulkheads", "Rate limiting", "Observability: logs, metrics and traces", "Incident response", "Disaster recovery", "Threat modelling", "Data protection and privacy", "Capacity incidents and overload"] },
+        { title: "Domain Case Studies", topics: ["URL shortener", "News feed", "Chat and messaging", "Email delivery", "Payment processing", "Inventory and flash sale", "Ride matching", "Maps and geospatial search", "Stock exchange order matching", "Metrics and analytics platform"] },
+        { title: "Advanced Design Practice", topics: ["Multi-region architecture", "Multi-tenancy", "Search architecture", "Recommendation systems", "Big data processing", "Stream processing and windows", "Globally unique identifiers", "Distributed rate limiting", "Cost-aware architecture", "Design review and evolution"] }
+      ];
+
+      const pages = [
+        { id: "system-design-cover", kind: "cover", title: "System Design", label: "Engineering Handbook" },
+        { id: "about-this-book", kind: "frontmatter", title: "Think in systems. Design with evidence.", label: "About this book" },
+        { id: "system-design-index", kind: "contents", title: "Book index", label: "Contents · 100 topics" }
+      ];
+      chapters.forEach((chapter, chapterIndex) => {
+        pages.push({ id: `chapter-${String(chapterIndex + 1).padStart(2, "0")}`, kind: "divider", title: chapter.title, label: `Part ${String(chapterIndex + 1).padStart(2, "0")} / 10`, chapterIndex });
+        chapter.topics.forEach((title, topicIndex) => {
+          const number = chapterIndex * 10 + topicIndex + 1;
+          pages.push({
+            id: `topic-${String(number).padStart(3, "0")}`,
+            kind: "topic",
+            title,
+            label: `Chapter ${String(chapterIndex + 1).padStart(2, "0")} · Topic ${String(number).padStart(3, "0")}`,
+            chapterIndex,
+            topicIndex,
+            topicNumber: number
+          });
+        });
+      });
+      pages.push({ id: "field-guide", kind: "backmatter", title: "A repeatable system design method", label: "Field guide" });
+
+      const bookRecords = [
+        { id: "system-design", title: "System Design", subtitle: "Engineering Handbook · 114 folios", category: "Handbooks", cover: "system", search: "system design engineering handbook architecture distributed systems", open: true },
+        { id: "field-notes", title: "Field Notes", subtitle: "Personal notes · 12 entries", category: "Notes", cover: "notes", search: "field notes distributed systems architecture" },
+        { id: "quiet-systems", title: "Quiet Systems", subtitle: "Quarterly journal · 8 essays", category: "Magazines", cover: "margins", search: "quiet systems magazine editorial design" }
+      ];
+      let activeView = "home";
+      let currentPage = 0;
+      let selectedFilter = "All";
+      let currentSearch = "";
+      let fontLarge = false;
+      let toastTimer;
+
+      const byId = (id) => document.getElementById(id);
+      const homeView = byId("homeView");
+      const catalogView = byId("catalogView");
+      const templatesView = byId("templatesView");
+      const readerView = byId("readerView");
+      const toast = byId("toast");
+      const tocList = byId("tocList");
+      const folio = byId("folio");
+      const pageScrubber = byId("pageScrubber");
+      const pageCount = byId("pageCount");
+      const globalSearch = byId("globalSearch");
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3200);
+      }
+
+      function changeView(view) {
+        activeView = view;
+        homeView.hidden = view !== "home";
+        catalogView.hidden = view !== "catalog";
+        templatesView.hidden = view !== "templates";
+        readerView.hidden = view !== "reader";
+        document.querySelectorAll(".main-nav [data-view], .brand[data-view]").forEach((button) => {
+          if (button.classList.contains("nav-button")) {
+            if (button.dataset.view === view || (view === "reader" && button.dataset.view === "catalog")) {
+              button.setAttribute("aria-current", "page");
+            } else {
+              button.removeAttribute("aria-current");
+            }
+          }
+        });
+        if (view === "catalog") renderCatalog();
+        if (view === "reader") renderReader();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function createCover(record) {
+        const cover = document.createElement("button");
+        cover.type = "button";
+        cover.className = `book-cover${record.cover === "notes" ? " cover-notes" : ""}${record.cover === "margins" ? " cover-margins" : ""}`;
+        cover.setAttribute("data-open-book", record.id);
+        cover.setAttribute("aria-label", `Open ${record.title}`);
+
+        const top = document.createElement("span");
+        top.className = "cover-top";
+        const topLeft = document.createElement("span");
+        topLeft.textContent = record.cover === "system" ? "Engineering library" : record.category;
+        const topRight = document.createElement("span");
+        topRight.textContent = record.cover === "system" ? "Vol. 01" : "Personal";
+        top.append(topLeft, topRight);
+
+        const title = document.createElement("span");
+        title.className = "cover-title";
+        title.textContent = record.title;
+        const subtitle = document.createElement("span");
+        subtitle.className = "cover-subtitle";
+        subtitle.textContent = record.subtitle;
+        title.append(subtitle);
+
+        const bottom = document.createElement("span");
+        bottom.className = "cover-bottom";
+        const left = document.createElement("span");
+        left.textContent = record.cover === "system" ? "100 topics · 10 parts" : record.category;
+        const right = document.createElement("span");
+        right.textContent = record.cover === "system" ? "Field guide" : "Open";
+        bottom.append(left, right);
+        cover.append(top, title, bottom);
+        return cover;
+      }
+
+      function createBookCard(record) {
+        const article = document.createElement("article");
+        article.className = "book-card";
+        article.dataset.bookCard = "";
+        article.dataset.category = record.category;
+        article.dataset.search = `${record.title} ${record.subtitle} ${record.search}`.toLowerCase();
+        article.append(createCover(record));
+
+        const meta = document.createElement("div");
+        meta.className = "book-meta";
+        const info = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = record.title;
+        const subtitle = document.createElement("p");
+        subtitle.textContent = record.subtitle;
+        info.append(title, subtitle);
+        const type = document.createElement("span");
+        type.className = "book-type";
+        type.textContent = record.category === "Handbooks" ? "Book" : record.category.slice(0, -1);
+        meta.append(info, type);
+        article.append(meta);
+        return article;
+      }
+
+      function renderCatalog() {
+        const container = byId("catalogBooks");
+        container.replaceChildren();
+        let visible = 0;
+        bookRecords.forEach((record) => {
+          const matchesFilter = selectedFilter === "All" || record.category === selectedFilter;
+          const matchesSearch = `${record.title} ${record.subtitle} ${record.search}`.toLowerCase().includes(currentSearch);
+          if (!matchesFilter || !matchesSearch) return;
+          container.append(createBookCard(record));
+          visible += 1;
+        });
+        if (!visible) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Nothing on this shelf matches. Try another search or category.";
+          container.append(empty);
+        }
+        byId("catalogCount").textContent = `${visible} ${visible === 1 ? "book" : "in your library"}`;
+        document.querySelectorAll("[data-filter]").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.filter === selectedFilter));
+        });
+      }
+
+      function renderContents() {
+        tocList.replaceChildren();
+        const introItems = [
+          { title: "Cover", index: 0 },
+          { title: "About this book", index: 1 },
+          { title: "Book index", index: 2 }
+        ];
+        introItems.forEach((item) => {
+          const button = document.createElement("button");
+          button.className = "toc-frontmatter";
+          button.type = "button";
+          button.dataset.page = String(item.index);
+          button.textContent = item.title;
+          button.setAttribute("aria-current", String(currentPage === item.index));
+          tocList.append(button);
+        });
+        chapters.forEach((chapter, chapterIndex) => {
+          const group = document.createElement("div");
+          group.className = "toc-group";
+          const dividerIndex = 3 + chapterIndex * 11;
+          const heading = document.createElement("button");
+          heading.className = "toc-chapter";
+          heading.type = "button";
+          heading.dataset.page = String(dividerIndex);
+          heading.setAttribute("aria-current", String(currentPage === dividerIndex));
+          const number = document.createElement("span");
+          number.className = "chapter-number";
+          number.textContent = String(chapterIndex + 1).padStart(2, "0");
+          const name = document.createElement("span");
+          name.textContent = chapter.title;
+          heading.append(number, name);
+          group.append(heading);
+          const topics = document.createElement("div");
+          topics.className = "toc-topics";
+          chapter.topics.forEach((title, topicIndex) => {
+            const button = document.createElement("button");
+            button.className = "toc-topic";
+            button.type = "button";
+            button.dataset.page = String(dividerIndex + topicIndex + 1);
+            button.textContent = title;
+            button.setAttribute("aria-current", String(currentPage === dividerIndex + topicIndex + 1));
+            topics.append(button);
+          });
+          group.append(topics);
+          tocList.append(group);
+        });
+        const end = document.createElement("button");
+        end.className = "toc-frontmatter";
+        end.type = "button";
+        end.dataset.page = "113";
+        end.textContent = "A repeatable system design method";
+        end.setAttribute("aria-current", String(currentPage === 113));
+        tocList.append(end);
+        filterContents();
+      }
+
+      function filterContents() {
+        const term = byId("tocSearch").value.trim().toLowerCase();
+        tocList.querySelectorAll(".toc-group").forEach((group) => {
+          const heading = group.querySelector(".toc-chapter");
+          const headingMatches = heading.textContent.toLowerCase().includes(term);
+          let topicMatches = false;
+          group.querySelectorAll(".toc-topic").forEach((topic) => {
+            const matches = !term || topic.textContent.toLowerCase().includes(term);
+            topic.hidden = !matches && !headingMatches;
+            topicMatches ||= matches;
+          });
+          group.hidden = Boolean(term) && !headingMatches && !topicMatches;
+        });
+        tocList.querySelectorAll(".toc-frontmatter").forEach((item) => {
+          item.hidden = Boolean(term) && !item.textContent.toLowerCase().includes(term);
+        });
+      }
+
+      function escapeText(text) {
+        return String(text).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function noteKey(page) { return `htmlarts-mock-note:${pages[page].id}`; }
+
+      function renderReader() {
+        const page = pages[currentPage];
+        pageScrubber.max = String(pages.length - 1);
+        pageScrubber.value = String(currentPage);
+        pageCount.textContent = `${String(currentPage + 1).padStart(3, "0")} / ${String(pages.length).padStart(3, "0")}`;
+        byId("previousPage").disabled = currentPage === 0;
+        byId("nextPage").disabled = currentPage === pages.length - 1;
+        byId("folioNote").value = readNote(currentPage);
+        renderContents();
+
+        if (page.kind === "cover") {
+          folio.className = `folio cover-folio${fontLarge ? " large-reading" : ""}`;
+          folio.innerHTML = `
+            <div class="folio-cover-line"><span>ENGINEERING LIBRARY · VOLUME 01</span><span>FIELD GUIDE / 2026</span></div>
+            <div class="folio-cover-body">
+              <div class="eyebrow">Architecture · Distributed systems · Production engineering</div>
+              <h1>System<br><em>Design</em></h1>
+              <p>A practical handbook for understanding, designing and operating reliable software systems — from a single request to globally distributed platforms.</p>
+              <div class="folio-stats"><span>100 TOPICS</span><span>10 PARTS</span><span>FOUNDATIONS TO PRODUCTION</span></div>
+            </div>
+            <div class="folio-cover-footer">THINK IN SYSTEMS. DESIGN WITH EVIDENCE.</div>`;
+          return;
+        }
+
+        folio.className = `folio${fontLarge ? " large-reading" : ""}`;
+        let kicker = page.label;
+        let lead = "";
+        let body = "";
+        if (page.kind === "frontmatter") {
+          lead = "This handbook is organized around the engineering decisions that shape real systems. It starts with problem framing, follows the request path, examines compute and data, then moves into distributed coordination, reliability and domain case studies.";
+          body = `<h3>The learning path</h3><p>Explain the concept in your own words, draw the data flow, identify the source of truth, list failure cases, and justify the trade-offs. Use the contents panel to move directly to any part or topic.</p>`;
+        } else if (page.kind === "contents") {
+          lead = "Ten parts · one hundred topics. Choose a chapter or topic from the contents panel to jump directly to that folio.";
+          body = `<h3>How to study</h3><p>Start with the user-visible capability. Follow data and control flow, name ownership boundaries, and ask what happens when a component is slow, unavailable, or receives the same request twice.</p>`;
+        } else if (page.kind === "divider") {
+          const chapter = chapters[page.chapterIndex];
+          kicker = `PART ${String(page.chapterIndex + 1).padStart(2, "0")} / 10`;
+          lead = chapter.title + " explores the components, contracts, trade-offs, and failure modes that shape reliable production systems.";
+          body = `<h3>In this part</h3><p>${chapter.topics.map(escapeText).join(" · ")}</p>`;
+        } else if (page.kind === "backmatter") {
+          lead = "A repeatable method begins with a bounded problem, moves through workload and requirements, then tests the design against failure, operations, and cost.";
+          body = `<h3>Design review checklist</h3><p>State assumptions. Trace the critical request. Identify ownership and sources of truth. Estimate workload. Describe failure behavior. Make trade-offs explicit. Define how you will observe and evolve the system.</p>`;
+        } else {
+          const chapter = chapters[page.chapterIndex];
+          lead = `${page.title} is one of the practical decisions in ${chapter.title}. A useful design connects the user-visible need to data flow, ownership, and an explicit failure response.`;
+          body = `<h3>How to reason about it</h3><p>Start with the system boundary and its workload. Identify the data involved, who owns it, and which component makes the decision. State the expected behavior before selecting a technology.</p><h3>Failure mode to watch</h3><p>A happy-path-only design hides operational cost. Ask what becomes slow, unavailable, inconsistent, or duplicated when a dependency fails or traffic changes.</p><div class="folio-exercise"><strong>ENGINEERING EXERCISE</strong><p>Sketch a small design that uses this idea. Name its state, request path, and two failure cases.</p></div>`;
+        }
+
+        folio.innerHTML = `
+          <header class="folio-header"><div><div class="folio-kicker">${escapeText(kicker)}</div><h2>${escapeText(page.title)}</h2></div><div class="folio-page-mark">${String(currentPage + 1).padStart(3, "0")}<br>/ ${pages.length}</div></header>
+          <div class="folio-content"><p class="lead">${escapeText(lead)}</p>${body}</div>
+          <footer class="folio-foot"><span>SYSTEM DESIGN · ENGINEERING HANDBOOK</span><span>Folio ${String(currentPage + 1).padStart(3, "0")}</span></footer>`;
+      }
+
+      function readNote(index) {
+        try { return localStorage.getItem(noteKey(index)) || ""; }
+        catch { return ""; }
+      }
+
+      function goToPage(index) {
+        const bounded = Math.max(0, Math.min(pages.length - 1, Number(index)));
+        if (!Number.isInteger(bounded)) return;
+        currentPage = bounded;
+        renderReader();
+      }
+
+      function openBook(id) {
+        if (id && id !== "system-design") {
+          const record = bookRecords.find((book) => book.id === id);
+          showToast(`${record ? record.title : "This publication"} is a visual sample in this prototype.`);
+          return;
+        }
+        currentPage = 0;
+        byId("readerBookTitle").textContent = "System Design · Engineering Handbook";
+        changeView("reader");
+      }
+
+      function applySearch(value) {
+        currentSearch = value.trim().toLowerCase();
+        document.querySelectorAll("#featuredBooks [data-book-card]").forEach((card) => {
+          card.hidden = !card.dataset.search.includes(currentSearch);
+        });
+        if (activeView === "catalog") renderCatalog();
+      }
+
+      document.addEventListener("click", (event) => {
+        const viewButton = event.target.closest("[data-view]");
+        if (viewButton) {
+          changeView(viewButton.dataset.view);
+          return;
+        }
+        const openButton = event.target.closest("[data-open-book]");
+        if (openButton) {
+          openBook(openButton.dataset.openBook || "system-design");
+          return;
+        }
+        const action = event.target.closest("[data-action]");
+        if (action) {
+          if (action.dataset.action === "import") byId("importDialog").hidden = false;
+          if (action.dataset.action === "create") byId("createDialog").hidden = false;
+          if (action.dataset.action === "studio") showToast("Design Studio is part of the full HtmlArts product; this is a UI prototype.");
+          if (action.dataset.action === "snapshot") showToast("Portable snapshot is an explicit user action in HtmlArts. This mockup does not write a file.");
+          return;
+        }
+        const filter = event.target.closest("[data-filter]");
+        if (filter) {
+          selectedFilter = filter.dataset.filter;
+          renderCatalog();
+          return;
+        }
+        const pageLink = event.target.closest("[data-page]");
+        if (pageLink && activeView === "reader") {
+          goToPage(pageLink.dataset.page);
+          return;
+        }
+        const template = event.target.closest("[data-template]");
+        if (template) {
+          byId("newBookStyle").value = template.dataset.template;
+          byId("createDialog").hidden = false;
+          byId("newBookTitle").focus();
+          return;
+        }
+        if (event.target.matches("[data-close-dialog]")) {
+          event.target.closest(".dialog-backdrop").hidden = true;
+        } else if (event.target.classList.contains("dialog-backdrop")) {
+          event.target.hidden = true;
+        }
+      });
+
+      globalSearch.addEventListener("input", () => applySearch(globalSearch.value));
+      byId("tocSearch").addEventListener("input", filterContents);
+      pageScrubber.addEventListener("input", () => goToPage(pageScrubber.value));
+      byId("previousPage").addEventListener("click", () => goToPage(currentPage - 1));
+      byId("nextPage").addEventListener("click", () => goToPage(currentPage + 1));
+      byId("readerContentsToggle").addEventListener("click", () => {
+        const sidebar = byId("readerSidebar");
+        sidebar.hidden = !sidebar.hidden;
+        byId("readerContentsToggle").setAttribute("aria-pressed", String(!sidebar.hidden));
+      });
+      byId("fontSizeButton").addEventListener("click", () => {
+        fontLarge = !fontLarge;
+        folio.classList.toggle("large-reading", fontLarge);
+        byId("fontSizeButton").setAttribute("aria-pressed", String(fontLarge));
+        showToast(fontLarge ? "Larger reading size" : "Standard reading size");
+      });
+      byId("annotationToggle").addEventListener("click", () => {
+        const panel = byId("annotationPanel");
+        panel.hidden = !panel.hidden;
+        byId("annotationToggle").setAttribute("aria-pressed", String(!panel.hidden));
+        if (!panel.hidden) byId("folioNote").focus();
+      });
+      byId("saveNote").addEventListener("click", () => {
+        try {
+          localStorage.setItem(noteKey(currentPage), byId("folioNote").value);
+          showToast("Note saved on this device.");
+        } catch {
+          showToast("The note could not be saved in this browser.");
+        }
+      });
+      byId("importContinue").addEventListener("click", () => {
+        const file = byId("importFile").files[0];
+        if (!file) {
+          showToast("Choose an HTML file to continue.");
+          byId("importFile").focus();
+          return;
+        }
+        byId("importDialog").hidden = true;
+        showToast(`${file.name} selected. Import is not connected in this prototype.`);
+      });
+      byId("createForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const titleInput = byId("newBookTitle");
+        const title = titleInput.value.trim();
+        if (!title) return;
+        bookRecords.push({
+          id: `created-${Date.now()}`,
+          title,
+          subtitle: `${byId("newBookStyle").value} · New publication`,
+          category: "Notes",
+          cover: "notes",
+          search: `${title} ${byId("newBookStyle").value}`.toLowerCase()
+        });
+        event.currentTarget.reset();
+        byId("createDialog").hidden = true;
+        changeView("catalog");
+        showToast(`“${title}” added to this prototype shelf.`);
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          document.querySelectorAll(".dialog-backdrop:not([hidden])").forEach((dialog) => { dialog.hidden = true; });
+        }
+        if (activeView !== "reader" || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.target.matches("input, textarea, select, button")) return;
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          goToPage(currentPage + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          goToPage(currentPage - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          goToPage(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          goToPage(pages.length - 1);
+        }
+      });
+
+      renderContents();
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Product requirements for a React implementation of the HtmlArts local-first HTML publication library and reader.">
+  <title>HtmlArts React Implementation — Product Requirements</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fbf8f1;
+      --paper-deep: #f6f0e5;
+      --ink: #33271f;
+      --muted: #817568;
+      --line: #e6ddd0;
+      --accent: #805b3d;
+      --sage: #89927a;
+      --panel: #fffdfa;
+      --warning: #8d452f;
+      font-family: Manrope, "Avenir Next", Avenir, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 10% 4%, rgb(137 146 122 / 12%), transparent 34rem),
+        var(--paper);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    a { color: var(--accent); }
+    a:hover { color: #68472e; }
+    a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--sage);
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(100% - 2rem, 70rem);
+      margin-inline: auto;
+      padding: 2rem 0 5rem;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--line);
+      padding: 0.6rem 0 1rem;
+      color: var(--muted);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 3rem;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 500;
+      line-height: 1.16;
+    }
+
+    h1 {
+      max-width: 56rem;
+      margin: 0.7rem 0 1rem;
+      font-size: clamp(2.5rem, 6vw, 4.8rem);
+      letter-spacing: -0.045em;
+    }
+
+    h2 {
+      margin: 3.2rem 0 1rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.65rem;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+    }
+
+    h3 {
+      margin: 1.8rem 0 0.55rem;
+      font-size: 1.35rem;
+    }
+
+    p { margin: 0.65rem 0 1rem; }
+    ul, ol { padding-left: 1.4rem; }
+    li { margin: 0.32rem 0; }
+
+    .lede {
+      max-width: 53rem;
+      color: var(--muted);
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      line-height: 1.65;
+    }
+
+    .callout {
+      margin: 1.5rem 0;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 0.65rem 0.65rem 0;
+      padding: 1rem 1.2rem;
+      background: var(--paper-deep);
+    }
+
+    .callout strong { color: var(--accent); }
+
+    .critical {
+      border-left-color: var(--warning);
+      background: #f5ebe4;
+    }
+
+    .critical strong { color: var(--warning); }
+
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      gap: 0.45rem 1.5rem;
+      margin: 1.5rem 0 2rem;
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      padding: 1.15rem 1.35rem;
+      background: rgb(255 253 250 / 75%);
+    }
+
+    .toc a { text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      padding: 1.1rem 1.2rem;
+      background: var(--panel);
+    }
+
+    .card h3 { margin-top: 0; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 0.7rem;
+      background: var(--panel);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.7rem 0.9rem;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent);
+      background: var(--paper-deep);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    code {
+      border-radius: 0.25rem;
+      padding: 0.08rem 0.3rem;
+      background: var(--paper-deep);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+
+    .architecture {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      padding: 1.2rem;
+      background: var(--panel);
+      font: 0.9rem/1.75 "SFMono-Regular", Consolas, monospace;
+      white-space: pre;
+    }
+
+    .pill {
+      display: inline-block;
+      margin: 0.15rem 0.25rem 0.15rem 0;
+      border: 1px solid #d7c4a8;
+      border-radius: 999px;
+      padding: 0.12rem 0.55rem;
+      color: #68472e;
+      background: #f8f0e3;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 4rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 600px) {
+      .page { width: min(100% - 1.25rem, 70rem); }
+      .masthead { flex-direction: column; gap: 0.25rem; }
+      th, td { padding: 0.58rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    @media print {
+      :root { background: white; }
+      body { background: white; font-size: 11pt; }
+      .page { width: 100%; padding: 0; }
+      .toc { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+      a { color: inherit; text-decoration: none; }
+      .card, .callout, .table-wrap { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="masthead">
+      <span>HtmlArts · Product specification</span>
+      <span>React implementation · Draft</span>
+    </div>
+
+    <header class="hero">
+      <div class="eyebrow">Product requirements document</div>
+      <h1>HtmlArts React Reader</h1>
+      <p class="lede">
+        A local-first library and reading workspace for HTML publications, with the
+        supplied System Design handbook as the first fully supported structured book.
+      </p>
+      <div class="callout">
+        <strong>Recommendation:</strong> Build React as a presentation layer over HtmlArts’
+        existing local-first document model. A book remains one document; its folios are
+        inert HTML content; React controls the application UI. Preserve safe-import rules
+        and the single-file <code>HtmlArtsV1.html</code> release.
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="Table of contents">
+      <a href="#critical-assessment">1. Critical assessment</a>
+      <a href="#product-definition">2. Product definition</a>
+      <a href="#architecture">3. Architecture boundaries</a>
+      <a href="#requirements">4. Functional requirements</a>
+      <a href="#operating-rules">5. Operating rules</a>
+      <a href="#visual-system">6. Visual system</a>
+      <a href="#components">7. React components</a>
+      <a href="#acceptance">8. Acceptance criteria</a>
+    </nav>
+
+    <section id="critical-assessment">
+      <h2>1. Critical assessment</h2>
+      <p>
+        HtmlArts already has a strong product foundation: local-first storage,
+        separation of source from presentation, safe-by-default HTML handling,
+        annotations, and portable snapshots. React should preserve those decisions,
+        not replace or weaken them. See the
+        <a href="https://github.com/HtmlArts/HtmlArts/blob/main/README.md">HtmlArts README</a>
+        and
+        <a href="https://github.com/HtmlArts/HtmlArts/blob/main/PRDSpecifiction.md">existing PRD</a>.
+      </p>
+      <p>
+        The supplied
+        <a href="./System_Design_Engineering_Handbook_Physical_Writing.html">System Design handbook HTML</a>
+        is useful seed content, but it is not a ready-made React component library:
+      </p>
+      <ul>
+        <li>
+          It has <strong>114 folios</strong>: cover, about, contents, 10 part dividers,
+          100 topic pages, and a field guide. A source comment says “18” folios and the
+          scrubber maximum is hardcoded to 17. The range must be derived from the folio count.
+        </li>
+        <li>
+          Page content is stored in a JavaScript <code>BOOK_DATA</code> object and rendered
+          by script. HtmlArts’ current structured-folio detector expects a different static
+          structure. Removing scripts before converting the data would remove the content
+          generation mechanism.
+        </li>
+        <li>
+          It references remote Tailwind, fonts, FontAwesome, a polyfill, and MathJax. Those
+          dependencies conflict with offline reading unless removed, bundled, or replaced
+          with local fallbacks.
+        </li>
+        <li>
+          It has global styles and legacy “Mathematica” labels. Its CSS must not leak into
+          HtmlArts’ application shell.
+        </li>
+      </ul>
+      <div class="callout critical">
+        <strong>Required approach:</strong> Convert the seed book’s static page data into
+        sanitized, static folio content. Keep its original file as source data; never
+        execute its scripts to render it.
+      </div>
+    </section>
+
+    <section id="product-definition">
+      <h2>2. Product definition</h2>
+      <p><strong>Product:</strong> HtmlArts React Reader</p>
+      <p>
+        <strong>Purpose:</strong> Let readers organize, import, and read local HTML
+        publications, with the supplied System Design handbook as the first fully
+        supported structured book.
+      </p>
+
+      <h3>Primary users</h3>
+      <ul>
+        <li>Readers and researchers who want a private local library.</li>
+        <li>Technical authors who create or import HTML publications.</li>
+      </ul>
+
+      <h3>Goals</h3>
+      <ol>
+        <li>Import and open the handbook as one library document with 114 navigable folios.</li>
+        <li>Preserve its editorial presentation while keeping HtmlArts’ interface recognizable.</li>
+        <li>Support reading, contents navigation, saved annotations, offline use, and portable snapshots.</li>
+        <li>Keep imported content inert and isolated from application behavior.</li>
+      </ol>
+
+      <h3>Out of scope</h3>
+      <p>
+        Cloud accounts or sync, a publication marketplace, PDF/DOCX ingestion, arbitrary
+        plugin execution, and editing imported HTML through the reader. Authoring remains
+        in the existing supported creation workflow.
+      </p>
+    </section>
+
+    <section id="architecture">
+      <h2>3. Core document and architecture boundaries</h2>
+      <p>
+        A publication has one stable document identity; its pages do not become separate
+        library entries.
+      </p>
+      <pre class="architecture" aria-label="Application architecture">HtmlArts React shell
+├── Home / Catalog
+├── Import flow
+├── Reader route
+│   ├── Reader toolbar
+│   ├── Contents navigator
+│   ├── Folio viewport
+│   ├── Page navigation
+│   └── Annotation layer
+└── Storage and snapshot services</pre>
+
+      <div class="card-grid">
+        <article class="card">
+          <h3>React shell</h3>
+          <p>Owns catalog, import UI, dialogs, reader controls, and visible application state.</p>
+        </article>
+        <article class="card">
+          <h3>Document ingestion</h3>
+          <p>Validates input, extracts metadata, sanitizes content, and detects only explicitly supported folio structures.</p>
+        </article>
+        <article class="card">
+          <h3>Reader host</h3>
+          <p>Selects rendering strategy and owns current document/folio navigation. Publication styles remain isolated from shell styles; retain HtmlArts’ script-disabled reader sandbox boundary.</p>
+        </article>
+        <article class="card">
+          <h3>Storage</h3>
+          <p>IndexedDB remains the runtime source of truth for documents, content, and annotations. Portable snapshots remain explicit user-triggered downloads.</p>
+        </article>
+        <article class="card">
+          <h3>Book content</h3>
+          <p>Static sanitized HTML plus structured metadata—not executable JavaScript, React plugins, or shell-level components.</p>
+        </article>
+      </div>
+
+      <h3>Folio model</h3>
+      <p>
+        Each folio contains <code>id</code>, <code>order</code>, <code>title</code>,
+        <code>kind</code> (cover, frontmatter, contents, divider, topic, backmatter),
+        optional <code>part</code>/<code>topicNumber</code>, and sanitized HTML.
+        Preserve the original source separately from the reader-safe representation.
+      </p>
+      <p>
+        Keep the React source modular, but release as the existing single-file
+        <code>HtmlArtsV1.html</code> artifact. Do not introduce a server requirement or
+        alternate runtime package format.
+      </p>
+    </section>
+
+    <section id="requirements">
+      <h2>4. Functional requirements</h2>
+
+      <h3>P1 — Import and open the handbook</h3>
+      <ul>
+        <li>Import creates exactly one library document for the handbook.</li>
+        <li>A seed converter extracts all 114 folios into static structured content before normal safe ingestion.</li>
+        <li>Import failures are explicit; invalid or incomplete conversions do not appear as successful imports.</li>
+        <li>Title, language, category, and source filename are available to the catalog where present.</li>
+      </ul>
+
+      <h3>P1 — Read and navigate</h3>
+      <ul>
+        <li>The reader supports next/previous, first/last, contents-to-folio jumps, keyboard navigation, and a range control whose maximum is derived from folio count.</li>
+        <li>The contents list distinguishes the 100 topics from the 10 part dividers and front/back matter.</li>
+        <li>Current folio position and progress remain accurate after direct jumps and reopening.</li>
+        <li>Page-turn animation is decorative; buttons and accessible keyboard controls remain available. Respect reduced-motion preferences.</li>
+      </ul>
+
+      <h3>P1 — Safe, offline content</h3>
+      <ul>
+        <li>Imported scripts, inline handlers, active forms, and unsafe URL schemes do not execute.</li>
+        <li>Remote resources do not load automatically. Outbound links require explicit confirmation.</li>
+        <li>The reader remains usable offline. Missing math rendering or fonts must not block reading; use bundled/local support or graceful fallbacks.</li>
+        <li>Reader save failures are reported honestly.</li>
+      </ul>
+
+      <h3>P1 — Annotations and portability</h3>
+      <ul>
+        <li>Annotations are associated with both document and folio, and restored on reopen.</li>
+        <li>IndexedDB persists runtime changes. A user-triggered snapshot includes the library and annotations and clearly represents a download—not an automatic overwrite.</li>
+        <li>Existing records are preserved during any migration.</li>
+      </ul>
+
+      <h3>P2 — Responsive reader</h3>
+      <ul>
+        <li>Desktop retains the book-like page presentation.</li>
+        <li>Small screens prioritize readable content, scrolling, and visible navigation controls; gestures are an enhancement, not the only way to turn pages.</li>
+      </ul>
+    </section>
+
+    <section id="operating-rules">
+      <h2>5. Operating rules</h2>
+      <ol>
+        <li><strong>Treat all imported HTML as untrusted data.</strong> The seed handbook is not exempt.</li>
+        <li><strong>Do not execute the source book’s JavaScript.</strong> Convert its static <code>BOOK_DATA.pages</code> through a reviewed build/import adapter.</li>
+        <li><strong>Keep source and presentation separate.</strong> Sanitization or folio detection must not redefine document identity.</li>
+        <li><strong>Do not infer trust from CSS classes or markup names.</strong> Unsupported structures use the safe original-content reader.</li>
+        <li><strong>Keep library and reader responsibilities separate.</strong> Imported content cannot call storage, navigate the shell, or access app state.</li>
+        <li><strong>No silent success-shaped fallbacks.</strong> Surface import, persistence, migration, and snapshot failures.</li>
+        <li><strong>Preserve data before cleanup.</strong> Verify migration results before removing legacy data.</li>
+        <li><strong>Respect the product’s distribution contract.</strong> Modular React source builds to one standalone HTML release.</li>
+      </ol>
+    </section>
+
+    <section id="visual-system">
+      <h2>6. Visual system: exact direction</h2>
+      <p>
+        Use two visual layers, not one blended palette. The HtmlArts shell keeps its
+        established warm, quiet editorial identity. The book’s own colors remain inside
+        its isolated reading surface.
+      </p>
+
+      <h3>HtmlArts application chrome</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Token</th><th scope="col">Value</th></tr></thead>
+          <tbody>
+            <tr><td>Paper</td><td><code>#FBF8F1</code></td></tr>
+            <tr><td>Deeper paper</td><td><code>#F6F0E5</code></td></tr>
+            <tr><td>Ink</td><td><code>#33271F</code></td></tr>
+            <tr><td>Muted text</td><td><code>#817568</code></td></tr>
+            <tr><td>Rules / borders</td><td><code>#E6DDD0</code></td></tr>
+            <tr><td>Primary accent</td><td><code>#805B3D</code></td></tr>
+            <tr><td>Secondary sage</td><td><code>#89927A</code></td></tr>
+            <tr><td>Button hover</td><td><code>#68472E</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Use Playfair Display for editorial brand/headings, Manrope for UI text, and Kalam
+        sparingly for handwritten notes or small editorial accents. Do not make the reader
+        chrome cyber-blue or default to a dark dashboard aesthetic.
+      </p>
+
+      <h3>Handbook content</h3>
+      <p>Preserve the book’s own warm paper and terracotta direction inside its isolated reading surface.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Book cream-theme token</th><th scope="col">Value</th></tr></thead>
+          <tbody>
+            <tr><td>Paper</td><td><code>#F7F4EC</code></td></tr>
+            <tr><td>Text</td><td><code>#18212B</code></td></tr>
+            <tr><td>Secondary text</td><td><code>#596575</code></td></tr>
+            <tr><td>Border</td><td><code>#D9D2C4</code></td></tr>
+            <tr><td>Card</td><td><code>#EEE9DD</code></td></tr>
+            <tr><td>Accent</td><td><code>#9A4D37</code></td></tr>
+            <tr><td>Cover</td><td><code>#22241F</code>, <code>#30332C</code>, <code>#171A17</code> with muted rose-clay <code>#D4A18B</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Keep these as book presentation tokens, not global HtmlArts tokens. Avoid allowing
+        the book’s global CSS or theme selectors to restyle the catalog. Tone is calm,
+        considered, bookish, and practical. Use restrained motion and ornament; prioritize
+        legibility and clear controls over realistic page-flip effects.
+      </p>
+    </section>
+
+    <section id="components">
+      <h2>7. React component responsibilities</h2>
+      <div class="card-grid">
+        <article class="card"><h3><code>AppShell</code></h3><p>Application layout and route/view switching.</p></article>
+        <article class="card"><h3><code>LibraryPage</code> / <code>DocumentCard</code></h3><p>Browse, search, open, and manage publications.</p></article>
+        <article class="card"><h3><code>ImportDialog</code></h3><p>File selection, validation state, progress, and explicit errors.</p></article>
+        <article class="card"><h3><code>ReaderPage</code></h3><p>Composes controls and viewport; coordinates document/folio state.</p></article>
+        <article class="card"><h3><code>ReaderToolbar</code></h3><p>Contents, theme, annotation, and return actions.</p></article>
+        <article class="card"><h3><code>ContentsPanel</code></h3><p>Searchable parts/topics with direct folio navigation.</p></article>
+        <article class="card"><h3><code>FolioViewport</code></h3><p>Displays the safe selected folio; does not execute book scripts.</p></article>
+        <article class="card"><h3><code>PageScrubber</code></h3><p>Dynamically reflects folio count and current position.</p></article>
+        <article class="card"><h3><code>AnnotationLayer</code></h3><p>Drawing and save status scoped to document and folio.</p></article>
+        <article class="card"><h3><code>SnapshotControls</code></h3><p>Explicit snapshot save/reopen feedback.</p></article>
+        <article class="card"><h3>Storage / ingestion services</h3><p>Framework-independent modules; React components do not directly manipulate IndexedDB or sanitize HTML.</p></article>
+      </div>
+    </section>
+
+    <section id="acceptance">
+      <h2>8. Acceptance criteria</h2>
+      <ol>
+        <li>Importing the supplied handbook produces one document and exactly 114 ordered folios, with 100 topic folios and 10 dividers.</li>
+        <li>Contents links, scrubber endpoints, first/last controls, and keyboard navigation reach the correct folios; no range is hardcoded to 18 pages.</li>
+        <li>All folio content remains readable when scripts and network access are disabled.</li>
+        <li>Security fixtures containing scripts, handlers, forms, and unsafe links cause no prohibited behavior in the default reader.</li>
+        <li>Book CSS does not alter application chrome; the catalog retains the HtmlArts tokens specified above.</li>
+        <li>Annotations reopen on the correct document and folio; failed saves are not shown as successful.</li>
+        <li>A portable snapshot reopens with the same document, folios, and annotations.</li>
+        <li>The React build produces one standalone <code>HtmlArtsV1.html</code> and core reading does not require a network connection.</li>
+      </ol>
+    </section>
+
+    <footer class="footer">
+      <p>
+        Implementation-specific guidance for a React rebuild. This PRD preserves the
+        existing HtmlArts product and safety decisions rather than replacing them.
+      </p>
+      <p>
+        References:
+        <a href="https://github.com/HtmlArts/HtmlArts">HtmlArts repository</a> ·
+        <a href="https://github.com/HtmlArts/HtmlArts/blob/main/PRDSpecifiction.md">Existing HtmlArts PRD</a> ·
+        <a href="./System_Design_Engineering_Handbook_Physical_Writing.html">Supplied handbook source</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
