@@ -8,6 +8,7 @@
     "db:generate-seed": "npm run build:seed && node scripts/generate-supabase-seed.mjs",
     "dev": "npm run build:seed && vite",
     "build": "npm run build:seed && vite build && node scripts/finalize-release.mjs",
+    "build:vercel": "npm run build:seed && vite build --outDir vercel-dist",
     "preview": "vite preview",
     "test": "node --test"
   },
