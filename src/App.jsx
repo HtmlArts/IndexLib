@@ -10,6 +10,11 @@ import {
   saveAnnotation,
   saveDocument,
 } from "./storage/database";
+import {
+  getSupabaseContent,
+  isSupabaseConfigured,
+  listSupabaseDocuments,
+} from "./storage/supabaseRepository";
 
 function coverLabel(folio) {
   if (folio.kind === "divider") return `Part ${String(folio.partNumber).padStart(2, "0")} / 10`;
@@ -74,6 +79,7 @@ function snapshotPayload(documents, contents, annotations) {
 
 export default function App() {
   const [documents, setDocuments] = useState([]);
+  const [remoteIds, setRemoteIds] = useState(() => new Set());
   const [selectedId, setSelectedId] = useState(null);
   const [content, setContent] = useState(null);
   const [folioIndex, setFolioIndex] = useState(0);
@@ -89,8 +95,19 @@ export default function App() {
   const [importOpen, setImportOpen] = useState(false);
 
   async function refresh() {
-    const records = await listDocuments();
-    setDocuments(records);
+    const localRecords = await listDocuments();
+    let remoteRecords = [];
+    if (isSupabaseConfigured()) {
+      try {
+        remoteRecords = await listSupabaseDocuments();
+      } catch (error) {
+        setToast(`Supabase library unavailable: ${error.message}`);
+      }
+    }
+    setRemoteIds(new Set(remoteRecords.map((record) => record.id)));
+    const recordsById = new Map(localRecords.map((record) => [record.id, record]));
+    for (const record of remoteRecords) recordsById.set(record.id, record);
+    setDocuments([...recordsById.values()]);
   }
 
   useEffect(() => {
@@ -109,11 +126,14 @@ export default function App() {
     (async () => {
       if (!selectedId) return;
       setContent(null);
-      const record = await getContent(selectedId);
+      const record = remoteIds.has(selectedId)
+        ? await getSupabaseContent(selectedId)
+        : await getContent(selectedId);
       setContent(record);
       setFolioIndex(0);
+      if (!record) setToast("This publication has no readable folio content.");
     })();
-  }, [selectedId]);
+  }, [selectedId, remoteIds]);
 
   useEffect(() => {
     if (!selectedId || !content) return;
@@ -136,6 +156,10 @@ export default function App() {
   }, [selectedId, content]);
 
   async function seedBook() {
+    if (isSupabaseConfigured()) {
+      setToast("The handbook seed must be installed with the Supabase database migrations.");
+      return;
+    }
     const now = new Date().toISOString();
     const document = {
       id: systemDesignBook.id,
@@ -244,8 +268,11 @@ export default function App() {
   async function exportSnapshot() {
     try {
       const [docs, annotations] = await Promise.all([listDocuments(), getAllAnnotations()]);
+      const remoteDocuments = documents.filter((document) => remoteIds.has(document.id));
+      const remoteContents = await Promise.all(remoteDocuments.map((document) => getSupabaseContent(document.id)));
       const contents = await Promise.all(docs.map((document) => getContent(document.id)));
-      const payload = snapshotPayload(docs, contents.filter(Boolean), annotations);
+      const snapshotDocs = [...docs, ...remoteDocuments];
+      const payload = snapshotPayload(snapshotDocs, [...contents.filter(Boolean), ...remoteContents.filter(Boolean)], annotations);
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");

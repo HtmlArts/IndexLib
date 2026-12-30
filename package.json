@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "build:seed": "node scripts/build-seed.mjs",
+    "db:generate-seed": "npm run build:seed && node scripts/generate-supabase-seed.mjs",
     "dev": "npm run build:seed && vite",
     "build": "npm run build:seed && vite build && node scripts/finalize-release.mjs",
     "preview": "vite preview",
