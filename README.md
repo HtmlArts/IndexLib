@@ -18,9 +18,8 @@ The handbook can be provisioned with the checked-in Supabase migrations:
 1. Authenticate the Supabase CLI and link this project (`ruhjerldicdhberpndwk`).
 2. Run `npm run db:generate-seed` when the source handbook changes.
 3. Apply the migrations with `supabase db push`.
-4. Add the project's public anon/publishable key as the repository Actions variable
-   `SUPABASE_ANON_KEY`, then run or rerun the Pages workflow.
 
 The database grants anonymous clients read-only access to books and folios. The
-service-role key must never be added to the app or Pages build. Annotations
-and user-imported publications remain in the browser's IndexedDB.
+publishable client key is configured in the Pages build workflow; never use the
+service-role key there. Annotations and user-imported publications remain in the
+browser's IndexedDB.
