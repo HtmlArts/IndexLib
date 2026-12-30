@@ -8,7 +8,7 @@
     "db:generate-seed": "npm run build:seed && node scripts/generate-supabase-seed.mjs",
     "dev": "npm run build:seed && vite",
     "build": "npm run build:seed && vite build && node scripts/finalize-release.mjs",
-    "build:cloudflare": "npm run build:seed && vite build --outDir site-dist",
+    "build:pages": "npm run build:seed && vite build --outDir site-dist",
     "preview": "vite preview",
     "test": "node --test"
   },
