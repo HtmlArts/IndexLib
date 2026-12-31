@@ -5,7 +5,7 @@ Index Dictionary is a visual, structured way to understand the ideas shaping eve
 
 - `npm run dev` starts the React development app.
 - `npm test` validates the handbook seed manifest.
-- `npm run build` creates the standalone `HtmlArtsV1.html` release.
+- `npm run build` creates the standalone `IndexLib.html` release.
 
 The standalone reader deploys to GitHub Pages with the `Deploy GitHub Pages` workflow.
 GitHub Pages on the free tier requires a public repository. Set the Pages source to

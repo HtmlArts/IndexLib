@@ -1,5 +1,5 @@
 import fs from "node:fs";
 
-fs.renameSync("dist/index.html", "HtmlArtsV1.html");
+fs.renameSync("dist/index.html", "IndexLib.html");
 fs.rmSync("dist", { recursive: true, force: true });
-console.log("Created standalone HtmlArtsV1.html");
+console.log("Created standalone IndexLib.html");

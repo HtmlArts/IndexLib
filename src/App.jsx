@@ -279,7 +279,7 @@ export default function App() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "HtmlArts-library.snapshot.json";
+      link.download = "IndexLib-library.snapshot.json";
       link.click();
       URL.revokeObjectURL(url);
       setToast("Portable snapshot downloaded.");

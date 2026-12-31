@@ -1,4 +1,4 @@
-const DB_NAME = "HtmlArtsIndexLib";
+const DB_NAME = "IndexLib";
 const DB_VERSION = 1;
 
 function openDatabase() {
